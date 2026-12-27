@@ -1,0 +1,2514 @@
+<!doctype html>
+<html lang="en" data-mood="sunny">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="RNSIT Hero Tracker — your modern comic-style campus community radar, events board, study help, rides, and friend chat.">
+  <title>RNSIT Hero Tracker — Campus Community</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='8' fill='%23ffd60a' stroke='%2316161a' stroke-width='3'/%3E%3Cpath d='M16 7l3 6 6 1-4.5 4.2 1 6.3L16 21.3 10.5 24.5l1-6.3L7 14l6-1z' fill='%232563eb' stroke='%2316161a' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    /* ============================================================
+       DESIGN SYSTEM & 5 COMIC MOOD PALETTES
+       ============================================================ */
+    :root,
+    [data-mood="sunny"] {
+      --bg: #fff6dc;
+      --dot: rgba(20, 20, 20, 0.085);
+      --panel: #ffffff;
+      --panel-alt: #fff0c2;
+      --panel-subtle: #fffaf0;
+      --ink: #16161a;
+      --ink-soft: #4a4a57;
+      --shadow: #16161a;
+      --primary: #2563eb;
+      --primary-ink: #ffffff;
+      --accent: #ffd60a;
+      --accent-ink: #16161a;
+      --accent-2: #ff4d6d;
+      --accent-2-ink: #ffffff;
+      --ok: #16a34a;
+      --ok-ink: #ffffff;
+      --danger: #dc2626;
+      --danger-ink: #ffffff;
+      --warn: #f59e0b;
+      --warn-bg: #fef3c7;
+      --bubble-me: #ffd60a;
+      --bubble-me-ink: #16161a;
+      --bubble-other: #f0f4ff;
+      --bubble-other-ink: #16161a;
+      --map-bg: #dbeafe;
+      --map-ring: #2563eb;
+      --badge-bg: #ff4d6d;
+      --badge-ink: #ffffff;
+      --input-bg: #fffdf7;
+      --input-ink: #16161a;
+      --mood-label: "ISSUE #01 · SUNNY POP";
+      --hero-dot: #ffd60a;
+      --hero-ring: #2563eb;
+    }
+
+    [data-mood="midnight"] {
+      --bg: #0c1224;
+      --dot: rgba(56, 189, 248, 0.12);
+      --panel: #151e38;
+      --panel-alt: #1d294a;
+      --panel-subtle: #111930;
+      --ink: #e2e8f0;
+      --ink-soft: #9fb2cc;
+      --shadow: #040711;
+      --primary: #22d3ee;
+      --primary-ink: #082032;
+      --accent: #facc15;
+      --accent-ink: #141414;
+      --accent-2: #fb7185;
+      --accent-2-ink: #1a060b;
+      --ok: #22c55e;
+      --ok-ink: #052e16;
+      --danger: #f43f5e;
+      --danger-ink: #ffffff;
+      --warn: #fbbf24;
+      --warn-bg: #2a2210;
+      --bubble-me: #0e7490;
+      --bubble-me-ink: #f0f9ff;
+      --bubble-other: #1e2949;
+      --bubble-other-ink: #e2e8f0;
+      --map-bg: #081229;
+      --map-ring: #22d3ee;
+      --badge-bg: #f43f5e;
+      --badge-ink: #ffffff;
+      --input-bg: #0e162b;
+      --input-ink: #f1f5f9;
+      --mood-label: "ISSUE #02 · MIDNIGHT HERO";
+      --hero-dot: #22d3ee;
+      --hero-ring: #facc15;
+    }
+
+    [data-mood="matcha"] {
+      --bg: #eef6ea;
+      --dot: rgba(25, 52, 34, 0.085);
+      --panel: #fcfff9;
+      --panel-alt: #dcefd6;
+      --panel-subtle: #f4faf0;
+      --ink: #193022;
+      --ink-soft: #486352;
+      --shadow: #193022;
+      --primary: #0f766e;
+      --primary-ink: #ffffff;
+      --accent: #f7dc6f;
+      --accent-ink: #193022;
+      --accent-2: #ef8a4c;
+      --accent-2-ink: #193022;
+      --ok: #16a34a;
+      --ok-ink: #ffffff;
+      --danger: #d64545;
+      --danger-ink: #ffffff;
+      --warn: #e09f3e;
+      --warn-bg: #fbf2d5;
+      --bubble-me: #c9eccf;
+      --bubble-me-ink: #193022;
+      --bubble-other: #f4f7f1;
+      --bubble-other-ink: #193022;
+      --map-bg: #d9edd4;
+      --map-ring: #238c5e;
+      --badge-bg: #ef8a4c;
+      --badge-ink: #193022;
+      --input-bg: #ffffff;
+      --input-ink: #193022;
+      --mood-label: "ISSUE #03 · MATCHA CHILL";
+      --hero-dot: #238c5e;
+      --hero-ring: #ef8a4c;
+    }
+
+    [data-mood="sunset"] {
+      --bg: #fff0e5;
+      --dot: rgba(58, 22, 22, 0.085);
+      --panel: #fffcfa;
+      --panel-alt: #ffdcc2;
+      --panel-subtle: #fff6ef;
+      --ink: #271316;
+      --ink-soft: #644046;
+      --shadow: #271316;
+      --primary: #f25c05;
+      --primary-ink: #ffffff;
+      --accent: #ffb703;
+      --accent-ink: #271316;
+      --accent-2: #e63956;
+      --accent-2-ink: #ffffff;
+      --ok: #1e9e5a;
+      --ok-ink: #ffffff;
+      --danger: #c81e3a;
+      --danger-ink: #ffffff;
+      --warn: #f59e0b;
+      --warn-bg: #fef0d2;
+      --bubble-me: #ffd59e;
+      --bubble-me-ink: #271316;
+      --bubble-other: #fff2eb;
+      --bubble-other-ink: #271316;
+      --map-bg: #fde4cf;
+      --map-ring: #e63956;
+      --badge-bg: #e63956;
+      --badge-ink: #ffffff;
+      --input-bg: #ffffff;
+      --input-ink: #271316;
+      --mood-label: "ISSUE #04 · SUNSET JAM";
+      --hero-dot: #f25c05;
+      --hero-ring: #ffb703;
+    }
+
+    [data-mood="comic"] {
+      --bg: #f4f3ee;
+      --dot: rgba(17, 17, 17, 0.09);
+      --panel: #ffffff;
+      --panel-alt: #fee2e2;
+      --panel-subtle: #fafafa;
+      --ink: #111111;
+      --ink-soft: #444444;
+      --shadow: #111111;
+      --primary: #e11d48;
+      --primary-ink: #ffffff;
+      --accent: #facc15;
+      --accent-ink: #111111;
+      --accent-2: #2563eb;
+      --accent-2-ink: #ffffff;
+      --ok: #15803d;
+      --ok-ink: #ffffff;
+      --danger: #b91c1c;
+      --danger-ink: #ffffff;
+      --warn: #eab308;
+      --warn-bg: #fef9c3;
+      --bubble-me: #dbeafe;
+      --bubble-me-ink: #111111;
+      --bubble-other: #fef9c3;
+      --bubble-other-ink: #111111;
+      --map-bg: #e5e7eb;
+      --map-ring: #e11d48;
+      --badge-bg: #e11d48;
+      --badge-ink: #ffffff;
+      --input-bg: #ffffff;
+      --input-ink: #111111;
+      --mood-label: "ISSUE #05 · CLASSIC INK";
+      --hero-dot: #e11d48;
+      --hero-ring: #facc15;
+    }
+
+    /* ============================================================
+       BASE & RESET
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1.55px, transparent 1.55px);
+      background-size: 18px 18px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Subtle comic corner halftone bursts */
+    .bg-burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: -1;
+      border-radius: 50%;
+      opacity: 0.22;
+      filter: blur(0px);
+      border: 3px dashed var(--ink);
+    }
+    .bg-burst.b1 {
+      width: 240px; height: 240px;
+      left: -90px; top: -60px;
+      background: var(--accent);
+    }
+    .bg-burst.b2 {
+      width: 190px; height: 190px;
+      right: -70px; bottom: 8%;
+      background: var(--primary);
+    }
+    .bg-burst.b3 {
+      width: 110px; height: 110px;
+      right: 12%; top: 90px;
+      background: var(--accent-2);
+      opacity: 0.14;
+    }
+
+    /* SVG icon defaults — crisp comic stroke */
+    .ico {
+      width: 19px;
+      height: 19px;
+      flex: 0 0 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.35;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .ico-sm { width: 16px; height: 16px; flex-basis: 16px; }
+    .ico-lg { width: 22px; height: 22px; flex-basis: 22px; }
+
+    /* ============================================================
+       LAYOUT SHELL
+       ============================================================ */
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+    }
+
+    /* Comic Masthead Header */
+    .masthead {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .brand-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .issue-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 3px 3px 0 var(--shadow);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transform: rotate(-1.2deg);
+    }
+
+    .issue-tag::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      border: 1.5px solid var(--ink);
+      flex: none;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Bangers", "Impact", "Arial Black", sans-serif;
+      font-size: clamp(34px, 7vw, 56px);
+      line-height: 1.02;
+      letter-spacing: 0.07em;
+      color: var(--panel);
+      -webkit-text-stroke: 2.2px var(--ink);
+      text-shadow: 4px 4px 0 var(--shadow);
+      paint-order: stroke fill;
+      padding: 0 6px;
+    }
+
+    [data-mood="midnight"] h1 {
+      color: #f8fafc;
+      -webkit-text-stroke: 2px #082032;
+      text-shadow: 4px 4px 0 #02050d, -2px -2px 0 var(--primary);
+    }
+
+    .brand-sub {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 14px;
+      font-weight: 600;
+      max-width: 520px;
+    }
+
+    /* Mood Switcher Bar */
+    .mood-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--panel);
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 4px 4px 0 var(--shadow);
+    }
+
+    .mood-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      padding-right: 4px;
+    }
+
+    .mood-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      background: var(--panel-subtle);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 2px 2px 0 var(--shadow);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease;
+    }
+
+    .mood-chip:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--shadow);
+    }
+
+    .mood-chip:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 var(--shadow);
+    }
+
+    .mood-chip.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 3px 3px 0 var(--shadow);
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      flex: none;
+    }
+
+    /* ============================================================
+       PANELS & CARDS (COMIC STYLE — CLEAN, NOT CLUTTERED)
+       ============================================================ */
+    .glass {
+      background: var(--panel);
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 5px 5px 0 var(--shadow);
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    .panel-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--panel-alt);
+      color: var(--ink);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    /* ============================================================
+       BUTTONS & INPUTS — GENEROUS ICON SPACING & TACTILE PRESS
+       ============================================================ */
+    input, select, textarea {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      width: 100%;
+      padding: 11px 15px;
+      border-radius: 14px;
+      border: 2.5px solid var(--ink);
+      background: var(--input-bg);
+      color: var(--input-ink);
+      box-shadow: 2.5px 2.5px 0 var(--shadow);
+      outline: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.15s ease;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: var(--ink-soft);
+      opacity: 0.78;
+      font-weight: 500;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--shadow);
+      border-color: var(--primary);
+    }
+
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      box-shadow: none;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex: none;
+    }
+
+    select {
+      width: auto;
+      min-width: 170px;
+      cursor: pointer;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px; /* generous space between icon & label */
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.2;
+      cursor: pointer;
+      padding: 10px 16px;
+      border-radius: 14px;
+      border: 2.5px solid var(--ink);
+      color: var(--primary-ink);
+      background: var(--primary);
+      box-shadow: 3px 3px 0 var(--shadow);
+      text-decoration: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease, background-color 0.2s ease;
+    }
+
+    button:hover {
+      transform: translate(-1.5px, -1.5px);
+      box-shadow: 4.5px 4.5px 0 var(--shadow);
+      filter: brightness(1.04);
+    }
+
+    button:active {
+      transform: translate(2.5px, 2.5px);
+      box-shadow: 0.5px 0.5px 0 var(--shadow);
+    }
+
+    button:focus-visible,
+    .mood-chip:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: 2px 2px 0 var(--shadow);
+    }
+
+    button.green {
+      background: var(--ok);
+      color: var(--ok-ink);
+    }
+
+    button.red {
+      background: var(--danger);
+      color: var(--danger-ink);
+    }
+
+    button.accent {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    button.ghost {
+      background: var(--panel);
+      color: var(--ink);
+    }
+
+    button.ghost:hover {
+      background: var(--panel-alt);
+    }
+
+    button.btn-sm {
+      padding: 7px 12px;
+      font-size: 12.5px;
+      border-radius: 11px;
+      gap: 7px;
+      box-shadow: 2px 2px 0 var(--shadow);
+    }
+
+    /* Generous flex row spacing */
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .row-tight { gap: 10px; }
+    .row-between { justify-content: space-between; }
+
+    /* ============================================================
+       STATUS / BEDTIME / PENALTY BANNERS
+       ============================================================ */
+    #status {
+      min-height: 0;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      margin: 0 auto 14px;
+      max-width: 680px;
+    }
+
+    #status:not(:empty) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 auto 14px;
+      padding: 9px 18px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 3px 3px 0 var(--shadow);
+      animation: popIn 0.18s ease-out;
+    }
+
+    .status-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    #night {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      max-width: 600px;
+      margin: 0 auto 16px;
+      padding: 12px 18px;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      background: var(--warn-bg);
+      color: var(--ink);
+      box-shadow: 4px 4px 0 var(--shadow);
+      text-align: center;
+    }
+
+    #mystat:not(:empty) {
+      max-width: 620px;
+      margin: 0 auto 16px;
+      padding: 16px 18px;
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      background: var(--panel);
+      box-shadow: 4px 4px 0 var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ============================================================
+       AUTH / VERIFY / PICK COVER CARDS
+       ============================================================ */
+    #auth, #verify, #pick {
+      max-width: 480px;
+      margin: 18px auto 24px;
+      padding: 24px;
+      position: relative;
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      margin-bottom: 14px;
+      background: var(--accent-2);
+      color: var(--accent-2-ink);
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      box-shadow: 3px 3px 0 var(--shadow);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transform: rotate(-1deg);
+    }
+
+    .auth-title {
+      margin: 0 0 16px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .rules-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 2px dashed var(--ink);
+      background: var(--panel-subtle);
+      color: var(--ink-soft);
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .rules-box p { margin: 0 0 8px; }
+    .rules-box p:last-child { margin-bottom: 0; }
+
+    .agree-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+
+    /* ============================================================
+       APP HEADER BAR & NAVIGATION TABS (EXTRA ICON SPACING)
+       ============================================================ */
+    .user-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      background: var(--panel-alt);
+    }
+
+    .identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .identity-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 2.5px solid var(--ink);
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      box-shadow: 3px 3px 0 var(--shadow);
+      flex: none;
+    }
+
+    .identity-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .identity-meta small {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    #me {
+      font-size: 18px;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .user-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .auto-note {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: -6px 4px 14px;
+      color: var(--ink-soft);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Navigation tabs: generous spacing between buttons AND icons */
+    .nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px; /* spacious gap between tabs */
+      padding: 14px;
+      margin-bottom: 18px;
+      background: var(--panel);
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 5px 5px 0 var(--shadow);
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px; /* spacious gap between icon and text */
+      padding: 10px 16px;
+      border-radius: 14px;
+      border: 2.5px solid var(--ink);
+      background: var(--panel-subtle);
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 2.5px 2.5px 0 var(--shadow);
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .nav-btn:hover {
+      background: var(--panel-alt);
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: var(--primary-ink);
+      box-shadow: 3.5px 3.5px 0 var(--shadow);
+      transform: translate(-1px, -1px);
+    }
+
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--badge-bg);
+      color: var(--badge-ink);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 2px;
+    }
+
+    .tab-badge:empty { display: none; }
+
+    /* ============================================================
+       HOME GRID: MAP + FRIENDS
+       ============================================================ */
+    #grid {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: minmax(0, 1fr);
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 820px) {
+      #grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+    }
+
+    #grid > .glass { margin-bottom: 0; }
+
+    #map {
+      height: min(56vh, 490px);
+      min-height: 320px;
+      border-radius: 16px;
+      z-index: 0;
+      background: var(--map-bg);
+      border: 3px solid var(--ink);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+    }
+
+    .leaflet-tooltip {
+      font: 700 11.5px "JetBrains Mono", ui-monospace, monospace;
+      background: var(--panel);
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      border-radius: 9px;
+      padding: 4px 8px;
+      box-shadow: 2.5px 2.5px 0 var(--shadow);
+    }
+    .leaflet-tooltip-top::before { border-top-color: var(--ink); }
+
+    /* Comic power meter for auto-share refresh */
+    #bar {
+      height: 12px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      background: var(--panel-subtle);
+      overflow: hidden;
+      margin: 14px 0;
+    }
+
+    #fill {
+      height: 100%;
+      width: 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--ok),
+        var(--ok) 10px,
+        var(--accent) 10px,
+        var(--accent) 20px
+      );
+      transition: width 0.5s ease;
+    }
+
+    .map-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 11px;
+    }
+
+    /* Friends Panel */
+    .friend-add-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .friend-add-row input { flex: 1; min-width: 0; }
+    .friend-add-row button { flex: none; }
+
+    #list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 460px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .friend {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      border: 2.5px solid var(--ink);
+      background: var(--panel-subtle);
+      box-shadow: 3px 3px 0 var(--shadow);
+      transition: transform 0.12s ease;
+    }
+
+    .friend:hover {
+      transform: translate(-1px, -1px);
+    }
+
+    .friend-top {
+      display: flex;
+      align-items: center;
+      gap: 14px; /* spacious gap next to hero orb */
+      min-width: 0;
+    }
+
+    .friend-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .friend-name {
+      font-weight: 800;
+      font-size: 14.5px;
+      overflow-wrap: anywhere;
+    }
+
+    .friend-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--ink-soft);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      flex: none;
+      background: #94a3b8;
+    }
+    .status-dot.live { background: #22c55e; }
+    .status-dot.weak { background: #f59e0b; }
+
+    .friend-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    /* Pixel Hero Comic Orbs */
+    .orb {
+      width: 46px;
+      height: 46px;
+      flex: none;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      border: 3px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--shadow);
+      background: currentColor;
+      position: relative;
+    }
+
+    .orb svg {
+      width: 28px;
+      height: 28px;
+      fill: #141414;
+      shape-rendering: crispEdges;
+    }
+
+    .live { color: #4ade80; }
+    .weak { color: #fbbf24; }
+    .off { color: #cbd5e1; }
+
+    .orb.me {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      50% { outline-offset: 5px; }
+    }
+
+    .orb.mod::after {
+      content: "MOD";
+      position: absolute;
+      right: -12px;
+      top: -10px;
+      padding: 1px 5px;
+      border-radius: 6px;
+      border: 2px solid var(--ink);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      box-shadow: 1.5px 1.5px 0 var(--shadow);
+    }
+
+    .pin { background: none; border: 0; }
+    .pin .orb { width: 42px; height: 42px; border-radius: 50%; }
+
+    /* ============================================================
+       COMIC SPEECH-BUBBLE CHAT
+       ============================================================ */
+    .chat-tabs {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .chat-tab {
+      background: var(--panel-subtle);
+      color: var(--ink);
+    }
+    .chat-tab.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    #hint {
+      display: block;
+      margin: 0 0 12px;
+      color: var(--ink-soft);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    #chat {
+      height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      border-radius: 16px;
+      border: 2.5px solid var(--ink);
+      background: var(--panel-subtle);
+      background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+      background-size: 12px 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .msg {
+      position: relative;
+      max-width: min(86%, 560px);
+      align-self: flex-start;
+      padding: 11px 15px;
+      border-radius: 16px 16px 16px 4px;
+      border: 2.5px solid var(--ink);
+      background: var(--bubble-other);
+      color: var(--bubble-other-ink);
+      box-shadow: 3px 3px 0 var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .msg.mine {
+      align-self: flex-end;
+      border-radius: 16px 16px 4px 16px;
+      background: var(--bubble-me);
+      color: var(--bubble-me-ink);
+    }
+
+    .msg small {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.82;
+    }
+
+    .msg .msg-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .chat-compose {
+      display: flex;
+      gap: 11px;
+      align-items: center;
+    }
+
+    #msg { flex: 1; min-width: 0; }
+    #send { flex: none; }
+
+    /* ============================================================
+       COMMUNITY BOARD & POST CARDS
+       ============================================================ */
+    .board-hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      border-radius: 16px;
+      border: 2.5px solid var(--ink);
+      background: var(--panel-alt);
+      box-shadow: 3px 3px 0 var(--shadow);
+    }
+
+    .board-hero-ico {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      border: 2.5px solid var(--ink);
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      box-shadow: 2.5px 2.5px 0 var(--shadow);
+      flex: none;
+    }
+
+    .board-hero h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .board-hero p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .composer-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 2.5px dashed var(--ink);
+    }
+
+    #evf {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #evf input[type="datetime-local"] {
+      width: auto;
+      min-width: 200px;
+    }
+
+    .search-wrap {
+      position: relative;
+      margin-bottom: 16px;
+    }
+    .search-wrap .ico {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-soft);
+      pointer-events: none;
+    }
+    .search-wrap input {
+      padding-left: 44px;
+    }
+
+    #posts {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    #posts .msg {
+      max-width: 100%;
+      width: 100%;
+      border-radius: 16px;
+      padding: 15px 17px;
+      background: var(--panel-subtle);
+      color: var(--ink);
+    }
+
+    #posts .msg > b {
+      font-size: 16.5px;
+      font-weight: 800;
+    }
+
+    .post-countdown {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .post-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .replies-box:not(:empty) {
+      margin-top: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px dashed var(--ink);
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .replies-box p {
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+    }
+
+    /* ============================================================
+       MORE PANEL & STAFF / CASES
+       ============================================================ */
+    .more-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .sub-block {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 2.5px dashed var(--ink);
+    }
+    .sub-block:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .crowd-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .crowd-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 2.5px solid var(--ink);
+      background: var(--panel-subtle);
+      box-shadow: 3px 3px 0 var(--shadow);
+    }
+
+    .crowd-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 800;
+    }
+
+    .crowd-state {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--panel-alt);
+    }
+
+    .crowd-state.busy { background: #fecaca; color: #7f1d1d; }
+    .crowd-state.free { background: #bbf7d0; color: #14532d; }
+
+    .safety-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      border-radius: 16px;
+      border: 3px solid var(--ink);
+      background: var(--warn-bg);
+      color: var(--ink);
+      box-shadow: 4px 4px 0 var(--shadow);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    #queue {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    #queue h3 {
+      margin: 6px 0 4px;
+      text-transform: uppercase;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+    }
+
+    #queue .msg {
+      max-width: 100%;
+      width: 100%;
+      border-radius: 14px;
+      background: var(--panel-subtle);
+      color: var(--ink);
+    }
+
+    /* ============================================================
+       DIALOG MODALS
+       ============================================================ */
+    dialog {
+      max-width: 420px;
+      width: calc(100% - 32px);
+      padding: 24px;
+      border-radius: 22px;
+      border: 3.5px solid var(--ink);
+      background: var(--panel);
+      color: var(--ink);
+      box-shadow: 8px 8px 0 var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    dialog:not([open]) { display: none; }
+
+    dialog::backdrop {
+      background: rgba(12, 18, 36, 0.58);
+      backdrop-filter: blur(4px);
+    }
+
+    dialog h3 {
+      margin: 0;
+      font-family: "Bangers", "Impact", sans-serif;
+      font-size: 30px;
+      letter-spacing: 0.05em;
+    }
+
+    dialog p { margin: 0; font-weight: 600; color: var(--ink-soft); }
+
+    #pin6 {
+      text-align: center;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      padding: 12px 16px;
+    }
+
+    /* ============================================================
+       RESPONSIVE & MOTION
+       ============================================================ */
+    @media (max-width: 640px) {
+      main { padding: 14px 12px 42px; }
+      .glass { padding: 14px; border-radius: 17px; }
+      .nav-strip {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding: 12px;
+        gap: 10px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .mood-bar {
+        padding: 8px 10px;
+        gap: 8px;
+      }
+      .mood-chip { padding: 6px 11px; font-size: 12px; gap: 6px; }
+      .friend-add-row { flex-direction: column; }
+      .chat-compose { flex-wrap: nowrap; }
+      #evf select, #evf input[type="datetime-local"] { width: 100%; }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(-4px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  .leaflet-tile{filter:none!important}
+.leaflet-tooltip{background:#fff!important;color:#111!important;border:2px solid #111!important;font:800 13px system-ui!important}
+#pickmap{height:220px;width:100%;border:3px solid var(--ink);border-radius:12px}
+#chatPage #chat{height:55vh;max-height:none}
+#ny{text-align:center;border:4px solid #111;border-radius:16px}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:9999;pointer-events:none;animation:fall 3.5s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(max-width:700px){.nav-strip{position:fixed!important;left:0;right:0;bottom:0;top:auto!important;z-index:2000;display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;background:var(--panel);padding:6px;border-top:3px solid var(--ink)}.nav-strip .nav-btn{flex:0 0 auto}body{padding-bottom:90px!important}}
+</style>
+</head>
+<body>
+  <div class="bg-burst b1" aria-hidden="true"></div>
+  <div class="bg-burst b2" aria-hidden="true"></div>
+  <div class="bg-burst b3" aria-hidden="true"></div>
+
+  <main>
+    <!-- Comic Masthead + Mood Switcher -->
+    <header class="masthead">
+      <div class="brand-row">
+        <span class="issue-tag" id="moodTag">ISSUE #01 · SUNNY POP</span>
+        <h1>RNSIT HERO TRACKER</h1>
+        <p class="brand-sub">Your campus friend radar, events board, rides, study help &amp; chat — all in one comic hub.</p>
+      </div>
+
+      <div class="mood-bar" role="group" aria-label="Change UI Mood">
+        <span class="mood-label">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+          Mood
+        </span>
+        <button type="button" class="mood-chip active" data-mood-pick="sunny"><span class="swatch" style="background:#ffd60a"></span>Sunny Pop</button>
+        <button type="button" class="mood-chip" data-mood-pick="midnight"><span class="swatch" style="background:#22d3ee"></span>Midnight</button>
+        <button type="button" class="mood-chip" data-mood-pick="matcha"><span class="swatch" style="background:#238c5e"></span>Matcha</button>
+        <button type="button" class="mood-chip" data-mood-pick="sunset"><span class="swatch" style="background:#f25c05"></span>Sunset</button>
+        <button type="button" class="mood-chip" data-mood-pick="comic"><span class="swatch" style="background:#e11d48"></span>Classic Ink</button>
+      </div>
+    </header>
+
+    <div class="status-wrap"><p id="status" role="status" aria-live="polite"></p></div>
+
+    <p id="night" hidden>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      <b>Bedtime! The website opens back up at 6:00 AM.</b>
+    </p>
+
+    <div id="mystat"></div>
+
+    <!-- Dialogs -->
+    <dialog id="gone">
+      <h3>Role Updated</h3>
+      <p>You’re no longer a moderator. Thanks for helping keep the community safe.</p>
+      <p id="why"></p>
+      <div class="row"><button id="goneok" type="button">OK</button></div>
+    </dialog>
+
+    <dialog id="pop">
+      <h3>You’re a Moderator!</h3>
+      <p>Your role: review reports, hide bad messages, and mute users for 24 hours. Only the admin can delete, give hits, or ban. Be fair and keep report details private.</p>
+      <div class="row"><button id="popok" class="green" type="button">Got it!</button></div>
+    </dialog>
+
+    <dialog id="lock">
+      <h3>Quick PIN Lock</h3>
+      <p id="lockmsg"></p>
+      <input id="pin6" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" aria-label="6-digit PIN">
+      <div class="row">
+        <button id="unlock" class="green" type="button">OK</button>
+        <button id="forgot" class="ghost" type="button">Forgot PIN</button>
+      </div>
+    </dialog>
+
+    <!-- Auth Panel -->
+    <section id="auth" class="glass" hidden>
+      <span class="cover-badge">RNSIT Students &amp; Staff Only</span>
+      <h2 class="auth-title">Jump into the campus feed</h2>
+      <div class="field-stack">
+        <input id="email" type="email" placeholder="you@rnsit.ac.in" autocomplete="email" aria-label="College email">
+        <input id="pass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" aria-label="Password">
+      </div>
+      <div class="rules-box">
+        <p>Students and staff can join. Only friends you accept see your location, and only while you share. The site owner can access stored data in Firebase.</p>
+        <p><strong>Rules:</strong> No bullying, offensive content, spam, impersonation, or sharing others’ details or location. 5 hits in 30 days means a ban; threats or stalking mean an instant ban.</p>
+      </div>
+      <label class="agree-label"><input id="agree" type="checkbox"> <span>I agree to the community rules</span></label>
+      <div class="row">
+        <button id="signup" class="green" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+          <span>Sign up</span>
+        </button>
+        <button id="login" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          <span>Log in</span>
+        </button>
+        <button id="reset" class="ghost" type="button">Forgot password</button>
+      </div>
+    </section>
+
+    <!-- Email Verification Panel -->
+    <section id="verify" class="glass" hidden>
+      <span class="cover-badge">Almost There!</span>
+      <h2 class="auth-title">Check your inbox</h2>
+      <p class="rules-box">Open the verification link we emailed you (check your spam folder too), then tap below to enter.</p>
+      <div class="row">
+        <button id="check" class="green" type="button">I’ve verified</button>
+        <button id="resend" class="ghost" type="button">Resend email</button>
+      </div>
+    </section>
+
+    <!-- Username Pick Panel -->
+    <section id="pick" class="glass" hidden>
+      <span class="cover-badge">Pick Your Alias</span>
+      <h2 class="auth-title">Choose a Hero Handle</h2>
+      <p class="rules-box"><b>Heads up:</b> Don’t use your real name or USN. Pick a fun unique handle (3–20 letters, numbers, or underscore).</p>
+      <div class="field-stack">
+        <input id="uname" placeholder="Unique username (e.g. sky_volt)" maxlength="20" aria-label="Unique username">
+      </div>
+      <div class="row">
+        <button id="save" class="green" type="button">Save handle</button>
+      </div>
+    </section>
+
+    <!-- Main App -->
+    <div id="app" hidden>
+      <!-- User Status Bar -->
+      <section class="glass user-bar" aria-label="Account bar">
+        <div class="identity">
+          <div class="identity-avatar" aria-hidden="true">
+            <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M12 2 4 6v6c0 5.5 3.8 10 8 11 4.2-1 8-5.5 8-11V6l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <div class="identity-meta">
+            <small>Logged in as</small>
+            <b id="me"></b>
+          </div>
+        </div>
+        <div class="user-actions">
+          <button id="share" class="green" type="button"></button>
+          <button id="out" class="red" type="button">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Log out</span>
+          </button>
+        </div>
+      </section>
+
+      <p class="auto-note">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <span>Auto-share: accepted friends see you on campus while this page is open. It stops automatically 1 km outside.</span>
+      </p>
+
+      <!-- Spacious Comic Navigation Bar -->
+      <nav class="nav-strip" aria-label="Community sections">
+        <button type="button" class="nav-btn active" data-tab="home">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span class="tab-txt">Home</span>
+          <span class="tab-badge"></span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="chat"><span id="chatLbl">💬 Chat</span></button>
+<button type="button" class="nav-btn" data-tab="event">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="tab-txt">Events</span>
+          <span class="tab-badge"></span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="study">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span class="tab-txt">Study help</span>
+          <span class="tab-badge"></span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="lost">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="tab-txt">Lost &amp; found</span>
+          <span class="tab-badge"></span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="ride">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
+          <span class="tab-txt">Rides</span>
+          <span class="tab-badge"></span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="club">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.9L12 15.4 6.8 18.2l1-5.9-4.3-4.1 5.9-.9Z"/></svg>
+          <span class="tab-txt">Clubs</span>
+          <span class="tab-badge"></span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="team">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="tab-txt">Team finder</span>
+          <span class="tab-badge"></span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="notice">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 17-5 4 1-6-4-4 6-.5L12 5l2 5.5 6 .5-4 4 1 6z"/></svg>
+          <span class="tab-txt">Notices</span>
+          <span class="tab-badge"></span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="market">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="tab-txt">Buy / sell</span>
+          <span class="tab-badge"></span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="exam">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span class="tab-txt">Exams</span>
+          <span class="tab-badge"></span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="more">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="tab-txt">More</span>
+          <span class="tab-badge"></span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="cases" id="casesTab" hidden>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span class="tab-txt">Cases</span>
+          <span class="tab-badge"></span>
+        </button>
+      </nav>
+
+      <!-- HOME VIEW -->
+      <div class="glass" id="intro" hidden><span id="introText"></span> <button id="gotit" type="button">Got it</button></div><button id="helpme" type="button" class="btn-sm">? What is this page</button>
+<div id="chatPage" hidden></div>
+<div id="home"><p id="nextexam"></p>
+        <div id="grid">
+          <!-- Map Panel -->
+          <section class="glass" aria-label="Campus live map">
+            <div class="panel-head">
+              <h2 class="panel-title">
+                <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+                <span>Campus Radar Map</span>
+              </h2>
+              <span class="panel-pill">300m zone</span>
+            </div>
+            <div id="map"></div>
+            <div id="bar" title="Auto-share next ping progress"><div id="fill"></div></div>
+            <div class="map-actions">
+              <button id="mine" class="ghost" type="button">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+                <span>Find me</span>
+              </button>
+              <button id="all" class="ghost" type="button">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Show everyone</span>
+              </button>
+              <button id="campus" class="ghost" type="button">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Campus</span>
+              </button>
+              <button id="now" class="green" type="button">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                <span>Update now</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Friends Panel -->
+          <section class="glass" aria-label="Friends list">
+            <div class="panel-head">
+              <h2 class="panel-title">
+                <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Squad &amp; Friends</span>
+              </h2>
+            </div>
+            <div class="friend-add-row">
+              <input id="find" placeholder="Friend’s username" aria-label="Friend username">
+              <button id="add" type="button">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                <span>Add friend</span>
+              </button>
+            </div>
+            <div id="list"></div>
+          </section>
+        </div>
+
+        <!-- Comic Speech-Bubble Chat Panel -->
+        <section class="glass" aria-label="Community chat">
+          <div class="panel-head">
+            <h2 class="panel-title">
+              <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span>Campus Chat Bubbles</span>
+            </h2>
+            <div class="chat-tabs" role="tablist">
+              <button id="tabC" class="chat-tab active" type="button" role="tab" aria-selected="true">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                <span>College chat</span>
+              </button>
+              <button id="tabF" class="chat-tab" type="button" role="tab" aria-selected="false">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Friends chat</span>
+              </button>
+            </div>
+          </div>
+          <small id="hint"></small>
+          <div id="chat"></div>
+          <div class="chat-compose">
+            <input id="msg" placeholder="Drop a message..." maxlength="300" aria-label="Chat message">
+            <button id="send" type="button">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              <span>Send</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Staff / Moderation Panel (moved into #cases by JS) -->
+        <div class="glass" id="staff" hidden>
+          <div class="panel-head">
+            <h2 class="panel-title" id="role"></h2>
+          </div>
+          <div id="owner" hidden class="row">
+            <input id="who" placeholder="Username" style="flex:1;min-width:160px">
+            <button id="mk" class="green" type="button">Make moderator</button>
+            <button id="unmk" class="ghost" type="button">Remove moderator</button>
+            <button id="manage" class="accent" type="button">Hits / ban</button>
+          </div>
+          <div id="user" class="row" style="margin-top:12px"></div>
+          <div id="queue"></div>
+        </div>
+      </div>
+
+      <!-- CASES VIEW -->
+      <section id="cases" hidden>
+        <div class="safety-note">
+          <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>Threats, stalking or blackmail: keep evidence, notify the college immediately, and help the person contact police (112).</span>
+        </div>
+      </section>
+
+      <!-- MORE VIEW -->
+      <section id="more" class="glass" hidden>
+        <div class="more-sections">
+          <div class="sub-block">
+            <h2 class="panel-title">
+              <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Campus Crowd Pulse (last 30 min)</span>
+            </h2>
+            <div id="crowd" class="crowd-grid"></div>
+          </div>
+
+          <div class="sub-block">
+            <h2 class="panel-title">
+              <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>Free Periods</span>
+            </h2>
+            <div class="row">
+              <button id="myfree" type="button">Set mine</button>
+              <button id="seefree" class="ghost" type="button">See friends’</button>
+            </div>
+            <div id="frees"></div>
+          </div>
+
+          <div class="sub-block">
+            <h2 class="panel-title">
+              <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>Quick Actions &amp; Privacy</span>
+            </h2>
+            <div class="row">
+              <button id="meet" class="accent" type="button">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Meet me here</span>
+              </button>
+              <button id="g1" class="ghost" type="button">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/></svg>
+                <span>Hide 1 hour</span>
+              </button>
+              <button id="g2" class="ghost" type="button">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                <span>Hide today</span>
+              </button>
+              <button id="g0" class="green" type="button">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>Unhide</span>
+              </button>
+              <button id="theme" class="accent" type="button">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+                <span>Cycle mood</span>
+              </button>
+              <button id="fb" class="ghost" type="button">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>Feedback</span>
+              </button>
+              <button id="del" class="red" type="button">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                <span>Delete account</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMMUNITY BOARD VIEW -->
+      <section id="board" class="glass" hidden>
+        <div class="board-hero">
+          <div class="board-hero-ico" id="boardIcon" aria-hidden="true"></div>
+          <div>
+            <h2 id="boardTitle">Community Board</h2>
+            <p id="boardDesc">Share updates, ask for help, and discover what’s happening on campus.</p>
+          </div>
+        </div>
+
+        <div class="composer-grid">
+          <input id="title" placeholder="Catchy title" maxlength="80" aria-label="Post title">
+          <input id="body" placeholder="Details (branch, semester, timing, contact…)" maxlength="300" aria-label="Post details">
+          <div id="evf"><div id="pickmap"></div>
+            <select id="place" aria-label="Campus place">
+              <option>Auditorium</option>
+              <option>Library</option>
+              <option>Canteen</option>
+              <option>Main ground</option>
+              <option>Seminar hall</option>
+              <option>Other campus spot</option>
+            </select>
+            <label class="row row-tight" style="font-weight:700;font-size:13.5px">
+              <span>Ends</span>
+              <input id="end" type="datetime-local">
+            </label>
+            <button id="pin" class="accent" type="button">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>Pin on map</span>
+            </button>
+          </div>
+          <div class="row">
+            <button id="publish" class="green" type="button">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              <span>Post to board</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="search-wrap">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search" placeholder="Search (title, branch, semester…)" aria-label="Search posts">
+        </div>
+
+        <div id="posts"></div>
+      </section>
+    </div>
+  </main><dialog id="ny"><h2 id="nyt"></h2><p>From your campus radar. Have a great year!</p><button id="nyx" type="button">Close</button></dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module">
+    /* ============================================================
+       MOOD SYSTEM (5 comic themes + synced Leaflet map tinting)
+       ============================================================ */
+    const MOODS = {
+      sunny: {
+        tag: "ISSUE #01 · SUNNY POP",
+        ring: "#2563eb",
+        stops: [[0,[25,45,95]],[140,[100,155,235]],[170,[214,234,255]],[190,[255,244,205]],[225,[255,249,226]],[255,[255,255,255]]]
+      },
+      midnight: {
+        tag: "ISSUE #02 · MIDNIGHT HERO",
+        ring: "#22d3ee",
+        stops: [[0,[150,215,255]],[140,[110,185,235]],[170,[7,14,40]],[182,[24,62,135]],[190,[40,95,185]],[205,[18,44,104]],[243,[13,31,78]],[255,[54,120,230]]]
+      },
+      matcha: {
+        tag: "ISSUE #03 · MATCHA CHILL",
+        ring: "#238c5e",
+        stops: [[0,[28,60,42]],[140,[98,162,126]],[175,[212,235,204]],[205,[236,245,228]],[235,[246,251,241]],[255,[255,255,250]]]
+      },
+      sunset: {
+        tag: "ISSUE #04 · SUNSET JAM",
+        ring: "#e63956",
+        stops: [[0,[72,30,36]],[140,[210,115,96]],[175,[255,212,184]],[210,[255,234,216]],[240,[255,245,235]],[255,[255,252,248]]]
+      },
+      comic: {
+        tag: "ISSUE #05 · CLASSIC INK",
+        ring: "#e11d48",
+        stops: [[0,[20,20,24]],[135,[90,110,145]],[170,[222,226,232]],[205,[242,242,238]],[235,[250,250,246]],[255,[255,255,255]]]
+      }
+    };
+    const MOOD_ORDER = Object.keys(MOODS);
+
+    const buildShade = stops => Array.from({ length: 256 }, (_, v) => {
+      const i = stops.findIndex(s => s[0] >= v);
+      const [a, p] = stops[Math.max(i - 1, 0)];
+      const [b, q] = stops[i === -1 ? stops.length - 1 : i];
+      const f = (v - a) / (b - a || 1);
+      return p.map((c, j) => Math.round(c + (q[j] - c) * f));
+    });
+
+    let currentMood = localStorage.getItem("rnsit_mood") || "sunny";
+    if (!MOODS[currentMood]) currentMood = "sunny";
+    let SHADE = buildShade(MOODS[currentMood].stops);
+    let streetLayer = null;
+    let campusCircle = null;
+
+    function applyMood(mood) {
+      if (!MOODS[mood]) mood = "sunny";
+      currentMood = mood;
+      localStorage.setItem("rnsit_mood", mood);
+      document.documentElement.dataset.mood = mood;
+      document.getElementById("moodTag").textContent = MOODS[mood].tag;
+      document.querySelectorAll("[data-mood-pick]").forEach(btn => {
+        const active = btn.dataset.moodPick === mood;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+      SHADE = buildShade(MOODS[mood].stops);
+      if (streetLayer) streetLayer.redraw();
+      if (campusCircle) campusCircle.setStyle({ color: MOODS[mood].ring });
+    }
+
+    document.querySelectorAll("[data-mood-pick]").forEach(btn => {
+      btn.addEventListener("click", () => applyMood(btn.dataset.moodPick));
+    });
+
+    applyMood(currentMood);
+
+    /* Board metadata (icon SVG + title + subtitle) */
+    const BOARD_INFO = {
+      event:  { title: "Campus Events", desc: "Fests, workshops, talks & club meetups pinned right on the radar.", icon: `<svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>` },
+      study:  { title: "Study Help", desc: "Ask doubts, swap notes, and crown the best answer with a star.", icon: `<svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>` },
+      lost:   { title: "Lost & Found", desc: "Help ID cards, chargers, and bottles find their way back home.", icon: `<svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>` },
+      ride:   { title: "Ride Share", desc: "Split auto/cab rides to metro stations or hostels within 24h.", icon: `<svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>` },
+      club:   { title: "Clubs & Societies", desc: "Auditions, jams, recruitments, and weekly club updates.", icon: `<svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.9L12 15.4 6.8 18.2l1-5.9-4.3-4.1 5.9-.9Z"/></svg>` },
+      team:   { title: "Team Finder", desc: "Find hackathon squads, mini-project partners & sports crews.", icon: `<svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>` },
+      notice: { title: "Notices (Unofficial)", desc: "Student-shared reminders — always double-check official circulars.", icon: `<svg class="ico ico-lg" viewBox="0 0 24 24"><path d="m12 17-5 4 1-6-4-4 6-.5L12 5l2 5.5 6 .5-4 4 1 6z"/></svg>` },
+      market: { title: "Buy / Sell / Lend", desc: "Calculators, drafters, textbooks, cycles & hostel gear.", icon: `<svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>` },
+      exam:   { title: "Exam Countdowns", desc: "Track internals, lab exams & finals with live day counters.", icon: `<svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>` }
+    };
+
+    /* ============================================================
+       FIREBASE APP LOGIC (PRESERVED FROM ORIGINAL)
+       ============================================================ */
+    const V = "https://www.gstatic.com/firebasejs/10.12.2/firebase-";
+    const { initializeApp } = await import(V + "app.js"), A = await import(V + "auth.js"), F = await import(V + "firestore.js");
+    const app = initializeApp({ apiKey: "AIzaSyAMovQbqUbilqUpnTGG4AOEsmie9EBiFYc", authDomain: "rnsit-radar.firebaseapp.com", projectId: "rnsit-radar", appId: "1:325915435190:web:3b40eab1da32c7099fc617" });
+    const auth = A.getAuth(app), db = F.getFirestore(app), C = [12.90137, 77.51779], $ = i => document.getElementById(i), say = t => $("status").textContent = t;
+    const ref = (...p) => F.doc(db, ...p), pair = (a, b) => a < b ? a + "_" + b : b + "_" + a;
+    let uid, map, pins, timer, links = [], unsub, polls;
+    const show = id => ["auth", "verify", "pick", "app"].forEach(x => $(x).hidden = x !== id);
+    const safe = f => async () => { try { await f(); } catch (e) { say(e.code === "permission-denied" ? "Not allowed." : e.code || e.message); } };
+
+    async function route() {
+      const u = auth.currentUser; if (!u) { uid = null; return show("auth"); }
+      if (!u.emailVerified) return show("verify");
+      uid = u.uid; if (await penalty()) { show(""); return; }
+      const me = await F.getDoc(ref("users", uid));
+      if (!me.exists()) return show("pick");
+      $("me").textContent = me.data().name; show("app"); start(); staff(); modStop?.();
+      modStop = F.onSnapshot(F.collection(db, "mods"), q => {
+        const had = modIds.has(uid); modIds = new Set(q.docs.map(d => d.id)); const now = modIds.has(uid), k = "modseen_" + uid;
+        if (now && !localStorage.getItem(k)) { localStorage.setItem(k, "1"); $("pop").showModal(); }
+        if (!now && localStorage.getItem(k)) { localStorage.removeItem(k); F.getDoc(ref("modnotes", uid)).then(d => { $("why").textContent = d.data()?.reason || ""; $("gone").showModal(); }); }
+        if (had !== now) staff(); draw(); render();
+      }, () => {});
+    }
+
+    A.onAuthStateChanged(auth, safe(route));
+    const email = () => { const e = $("email").value.trim().toLowerCase(); if (!e.endsWith("@rnsit.ac.in")) throw Error("Use your @rnsit.ac.in email."); return e; };
+    $("signup").onclick = safe(async () => { if (!$("agree").checked) return say("Please agree to the rules."); const c = await A.createUserWithEmailAndPassword(auth, email(), $("pass").value); await A.sendEmailVerification(c.user); say("Verification email sent."); });
+    $("login").onclick = safe(() => A.signInWithEmailAndPassword(auth, email(), $("pass").value));
+    $("check").onclick = safe(async () => { await auth.currentUser.reload(); await auth.currentUser.getIdToken(true); await route(); });
+    $("save").onclick = safe(async () => {
+      const name = $("uname").value.trim().toLowerCase(); if (!/^[a-z0-9_]{3,20}$/.test(name)) return say("3-20 letters, numbers or _.");
+      const b = F.writeBatch(db); b.set(ref("usernames", name), { uid }); b.set(ref("users", uid), { name });
+      try { await b.commit(); } catch { return say("That username is taken."); } await route();
+    });
+
+    function el(tag, text, parent, cls) { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
+
+    // Original pixel-art heroes (8x8 bitmaps, one number per row)
+    const HEROES = [
+      ["Volt", [12, 24, 48, 126, 12, 24, 48, 32]], ["Ember", [8, 24, 28, 60, 126, 110, 102, 60]],
+      ["Frost", [24, 90, 60, 231, 231, 60, 90, 24]], ["Nova", [24, 24, 60, 255, 126, 60, 102, 66]],
+      ["Tide", [0, 96, 249, 159, 6, 96, 249, 159]], ["Thorn", [3, 15, 62, 126, 124, 120, 160, 64]],
+      ["Luna", [28, 56, 112, 112, 112, 112, 56, 28]], ["Prism", [24, 60, 126, 255, 255, 126, 60, 24]],
+      ["Pulse", [102, 255, 255, 255, 126, 60, 24, 0]], ["Regal", [0, 153, 153, 219, 255, 255, 0, 255]]
+    ];
+    let heroOf = {};
+    function assign() {
+      const used = new Set(); heroOf = {};
+      for (const id of members.map(m => m.id).sort()) {
+        let i = [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7) % HEROES.length;
+        for (let n = 0; n < HEROES.length && used.has(i); n++) i = (i + 1) % HEROES.length;
+        used.add(i); heroOf[id] = HEROES[i];
+      }
+    }
+    let modIds = new Set(), modStop;
+    function orb(m, state) {
+      const o = el("div", "", null, `orb ${state}` + (m.id === uid ? " me" : "") + (modIds.has(m.id) ? " mod" : ""));
+      const hero = heroOf[m.id] || HEROES[0];
+      const px = hero[1].flatMap((row, y) => [0, 1, 2, 3, 4, 5, 6, 7].filter(x => row >> (7 - x) & 1).map(x => `<rect x="${x}" y="${y}" width="1" height="1"/>`));
+      o.innerHTML = `<svg viewBox="0 0 8 8" aria-hidden="true">${px.join("")}</svg>`; return o;
+    }
+
+    const age = t => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? s + " s ago" : Math.round(s / 60) + " min ago"; };
+    const metres = d => d < 1000 ? Math.round(d) + " m" : (d / 1000).toFixed(1) + " km";
+
+    // Recolour street tiles dynamically to match the selected comic mood
+    function recolour(ctx) {
+      const img = ctx.getImageData(0, 0, 256, 256), d = img.data;
+      for (let i = 0; i < d.length; i += 4) { const c = SHADE[d[i]]; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; }
+      ctx.putImageData(img, 0, 0);
+    }
+    function trackerLayer() {
+      const Layer = L.GridLayer.extend({
+        createTile(c, done) {
+          const tile = document.createElement("canvas"), ctx = tile.getContext("2d", { willReadFrequently: true }), img = new Image();
+          tile.width = tile.height = 256; img.crossOrigin = "anonymous";
+          img.onload = () => { ctx.drawImage(img, 0, 0); recolour(ctx); done(null, tile); };
+          img.onerror = () => done(new Error("tile"), tile);
+          img.src = `https://tile.openstreetmap.org/${c.z}/${c.x}/${c.y}.png`;
+          return tile;
+        }
+      });
+      return new Layer({ maxZoom: 20, maxNativeZoom: 19, attribution: "© OpenStreetMap contributors" });
+    }
+
+    let members = [], heroLive = [], nextAt = 0;
+    function start() {
+      if (!map) {
+        map = L.map("map").setView(C, 17);
+        streetLayer = trackerLayer().addTo(map);
+        const sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 20, maxNativeZoom: 18, attribution: "Imagery © Esri, Maxar, Earthstar Geographics" });
+        L.control.layers({ "Comic map": streetLayer, "Satellite": sat }).addTo(map);
+        campusCircle = L.circle(C, { radius: 300, color: MOODS[currentMood].ring, weight: 3, dashArray: "8 6", fillOpacity: 0.08 }).addTo(map);
+        pins = L.layerGroup().addTo(map);
+      }
+      map.invalidateSize(); setAuto(localStorage.getItem("auto_" + uid) === "1"); unsub?.(); clearInterval(polls);
+      unsub = F.onSnapshot(F.query(F.collection(db, "links"), F.where("users", "array-contains", uid)), s => { links = s.docs.map(d => ({ id: d.id, ...d.data() })); draw(); chat(); });
+      polls = setInterval(draw, 30000);
+    }
+
+    setInterval(() => $("fill").style.width = auto ? Math.min(100, 100 - (nextAt - Date.now()) / 2400) + "%" : "0", 1000);
+    let run = 0;
+    const nameOf = async id => (await F.getDoc(ref("users", id))).data()?.name || "?";
+    const locOf = async id => { try { const p = (await F.getDoc(ref("locations", id))).data(); return p && Date.now() - p.t < 6e5 ? p : null; } catch { return null; } };
+
+    async function draw() {
+      const mine = ++run, me = uid; if (!me || !map) return;
+      const all = await Promise.all([{ id: me }, ...links.map(l => ({ id: l.users.find(x => x !== me), l }))].map(async m => ({ ...m, name: await nameOf(m.id), p: !m.l || m.l.status === "accepted" ? await locOf(m.id) : null })));
+      if (mine !== run) return;
+      members = all; assign(); pins.clearLayers(); $("list").replaceChildren(); heroLive = [];
+      for (const m of all) {
+        const state = m.p ? "live" : "off", label = `${m.name} · ${heroOf[m.id][0]}${m.l ? "" : " (you)"}`;
+        if (m.p) {
+          const pos = [m.p.lat, m.p.lng]; heroLive.push({ id: m.id, pos });
+          L.marker(pos, { icon: L.divIcon({ className: "pin", html: orb(m, state), iconSize: [42, 42], iconAnchor: [21, 21] }) }).addTo(pins).bindTooltip(el("span", label), { direction: "top", offset: [0, -22], permanent: true });
+        }
+        const row = el("div", "", $("list"), "friend");
+        const top = el("div", "", row, "friend-top");
+        top.appendChild(orb(m, state));
+        const info = el("div", "", top, "friend-info");
+        el("span", label, info, "friend-name");
+        const meta = el("span", "", info, "friend-meta");
+        el("span", "", meta, "status-dot " + state);
+        el("span", m.p ? `${metres(map.distance(C, [m.p.lat, m.p.lng]))} from campus · ${age(m.p.t)}` : m.l && m.l.status !== "accepted" ? "Request pending" : "Not sharing", meta);
+
+        if (!m.l) continue;
+        const l = m.l, actions = el("div", "", row, "friend-actions");
+        const btn = (t, cls, f) => { const b = el("button", t, actions, "btn-sm " + cls); b.type = "button"; b.onclick = safe(f); };
+        if (l.status === "accepted") {
+          if (m.p) btn("Find", "", () => map.flyTo([m.p.lat, m.p.lng], 18));
+          btn("Remove", "ghost", () => F.deleteDoc(ref("links", l.id)));
+        } else if (l.from !== me) {
+          btn("Accept", "green", () => F.updateDoc(ref("links", l.id), { status: "accepted" }));
+          btn("Decline", "ghost", () => F.deleteDoc(ref("links", l.id)));
+        }
+        btn("Block", "red", async () => { await F.setDoc(ref("blocks", me, "list", m.id), { t: Date.now() }); await F.deleteDoc(ref("links", l.id)); });
+      }
+    }
+
+    // Wire up Add friend button matching the existing links collection schema
+    $("add").onclick = safe(async () => {
+      if (!uid) return;
+      const targetName = $("find").value.trim().toLowerCase();
+      if (!targetName) return say("Enter a friend’s username.");
+      const udoc = await F.getDoc(ref("usernames", targetName));
+      if (!udoc.exists()) return say("No user with that handle.");
+      const other = udoc.data().uid;
+      if (other === uid) return say("That’s you!");
+      if (blockedIds.has(other)) return say("Unblock this user first.");
+      const linkId = pair(uid, other);
+      const existing = await F.getDoc(ref("links", linkId));
+      if (existing.exists()) return say("Friend request already exists.");
+      await F.setDoc(ref("links", linkId), { users: [uid, other], from: uid, status: "pending", t: Date.now() });
+      $("find").value = "";
+      say("Friend request sent!");
+    });
+
+    $("popok").onclick = () => $("pop").close();
+    $("mine").onclick = () => { const m = heroLive.find(m => m.id === uid); m ? map.flyTo(m.pos, 18) : say("You’re not sharing right now."); };
+    $("all").onclick = () => heroLive.length ? map.fitBounds(heroLive.map(m => m.pos), { padding: [50, 50], maxZoom: 18 }) : say("Nobody is sharing right now.");
+    $("now").onclick = () => auto ? send() : say("Turn on auto-share first.");
+
+    let auto = false, sharing = false;
+    async function hide(msg) { sharing = false; await F.deleteDoc(ref("locations", uid)); say(msg); }
+    function setAuto(on) {
+      auto = on; localStorage.setItem("auto_" + uid, on ? "1" : "0");
+      $("share").textContent = on ? "Auto-share: ON" : "Turn on auto-share";
+      $("share").className = on ? "green" : "accent";
+      clearInterval(timer); if (on) { send(); timer = setInterval(send, 240000); }
+    }
+    function send() {
+      nextAt = Date.now() + 240000;
+      if (Date.now() < +localStorage.getItem("ghost_" + uid)) return hide("Ghost mode: hidden.");
+      if (night()) return hide("Bedtime: not sharing.");
+      navigator.geolocation.getCurrentPosition(safe(async p => {
+        if (!auto || !uid) return;
+        const { latitude: lat, longitude: lng } = p.coords, d = map.distance(C, [lat, lng]);
+        if (d > 1300) return hide("You’re over 1 km outside campus: not sharing.");
+        if (d > 300 && !sharing) return say("Sharing starts when you reach campus.");
+        await F.setDoc(ref("locations", uid), { lat, lng, t: Date.now(), exp: Date.now() + 600000 });
+        sharing = true; say("Location shared " + new Date().toLocaleTimeString()); draw();
+      }), () => say("Couldn’t get location."), { enableHighAccuracy: true, timeout: 20000 });
+    }
+    $("share").onclick = safe(async () => { setAuto(!auto); if (!auto) await hide("Sharing off."); });
+    $("campus").onclick = () => map.flyTo(C, 17);
+    document.addEventListener("visibilitychange", () => { if (uid && auto && !document.hidden) send(); });
+    $("out").onclick = safe(async () => {
+      auto = false; clearInterval(timer); await hide("Logged out.");
+      unsub?.(); clearInterval(polls); links = []; run++; $("list").replaceChildren(); pins.clearLayers();
+      chatStops.forEach(f => f()); chatStops = []; key = ""; boxes = {}; $("chat").replaceChildren();
+      await A.signOut(auth);
+    });
+
+    /* Chat */
+    let tab = "C", key = "", chatStops = [], boxes = {}, blockedIds = new Set();
+    function updateChatTabUI() {
+      $("tabC").classList.toggle("active", tab === "C");
+      $("tabF").classList.toggle("active", tab === "F");
+      $("tabC").setAttribute("aria-selected", String(tab === "C"));
+      $("tabF").setAttribute("aria-selected", String(tab === "F"));
+    }
+    function chat(force) {
+      if (!uid) return;
+      updateChatTabUI();
+      const friends = links.filter(l => l.status === "accepted").map(l => l.users.find(x => x !== uid));
+      const k = tab + uid + friends.join(); if (k === key && !force) return; key = k;
+      chatStops.forEach(f => f()); boxes = {}; render();
+      $("hint").textContent = tab === "C" ? "Everyone in college can see this." : "All your friends see your posts. They may not see each other’s replies.";
+      const paths = tab === "C" ? [["college"]] : [uid, ...friends].map(id => ["posts", id, "msgs"]);
+      chatStops = paths.map((path, i) => F.onSnapshot(F.query(F.collection(db, ...path), F.where("t", ">", Date.now() - 86000000), F.orderBy("t"), F.limitToLast(50)),
+        q => { boxes[i] = q.docs.map(d => ({ ...d.data(), id: d.id })); render(); }, () => say("Couldn’t load chat.")));
+    }
+    function render() {
+      $("chat").replaceChildren();
+      for (const m of Object.values(boxes).flat().sort((a, b) => a.t - b.t)) {
+        if (blockedIds.has(m.uid)) continue;
+        const b = el("div", "", $("chat"), "msg" + (m.uid === uid ? " mine" : ""));
+        el("small", m.name + (modIds.has(m.uid) ? " · MOD" : ""), b);
+        el("span", m.text, b);
+        if (m.uid !== uid) {
+          const act = el("div", "", b, "msg-actions");
+          const r = el("button", "Report", act, "btn-sm ghost");
+          r.type = "button";
+          r.onclick = safe(async () => {
+            if (!confirm("Send this message and a few around it to the moderators?")) return;
+            const all = Object.values(boxes).flat().sort((x, y) => x.t - y.t), i = all.findIndex(x => x.id === m.id);
+            await F.addDoc(F.collection(db, "reports"), { by: uid, of: m.uid, name: m.name, text: m.text, msg: m.id, chat: tab, context: all.slice(Math.max(0, i - 3), i + 4).map(x => x.name + ": " + x.text), t: Date.now() });
+            say("Reported.");
+          });
+        }
+      }
+      $("chat").scrollTop = $("chat").scrollHeight;
+    }
+    async function post() {
+      const text = $("msg").value.trim(); if (!text || !uid) return;
+      await F.addDoc(F.collection(db, ...(tab === "C" ? ["college"] : ["posts", uid, "msgs"])), { uid, name: $("me").textContent, text, t: Date.now() });
+      $("msg").value = "";
+    }
+    $("send").onclick = safe(post);
+    $("msg").onkeydown = e => { if (e.key === "Enter") safe(post)(); };
+    $("tabC").onclick = () => { tab = "C"; chat(); };
+    $("tabF").onclick = () => { tab = "F"; chat(); };
+    setInterval(async () => { if (!uid || $("app").hidden) return; try { const q = await F.getDocs(F.collection(db, "blocks", uid, "list")); blockedIds = new Set(q.docs.map(d => d.id)); } catch {} chat(); }, 15000);
+
+    /* Moderation & Penalties */
+    const DAY = 864e5, active = h => (h || []).filter(x => Date.now() - x.t < 30 * DAY);
+    let admin = false, queueStops = [];
+    const button = (t, p, f, cls = "btn-sm ghost") => { const b = el("button", t, p, cls); b.type = "button"; b.onclick = safe(f); return b; };
+
+    async function penalty() {
+      const d = (await F.getDoc(ref("penalties", uid))).data() || {}, box = $("mystat"); box.replaceChildren();
+      const appeal = (key, label) => button("Appeal " + label, box, async () => { const text = prompt("Why is this unfair?"); if (text) { await F.setDoc(ref("appeals", uid + "_" + key), { uid, key, text: text.slice(0, 300), status: "open" }); say("Appeal sent."); } }, "btn-sm accent");
+      if (d.banned) { el("h3", "Your account is banned: " + (d.reason || ""), box); appeal("ban", "ban"); button("Log out", box, async () => { await A.signOut(auth); box.replaceChildren(); }, "btn-sm red"); return true; }
+      for (const h of active(d.hits)) { el("p", `Hit (${active(d.hits).length}/5): ${h.why}`, box); appeal(String(h.t), "hit"); }
+      if (d.muteUntil > Date.now()) el("p", "You’re muted until " + new Date(d.muteUntil).toLocaleString(), box);
+      return false;
+    }
+    async function change(id, fn) {
+      await F.runTransaction(db, async tx => { const r = ref("penalties", id), d = (await tx.get(r)).data() || {}; fn(d); tx.set(r, d); }); say("Saved.");
+    }
+    const hit = (id, why) => change(id, d => { d.hits = [...active(d.hits), { t: Date.now(), why }]; if (d.hits.length >= 5) { d.banned = true; d.reason = "5 hits"; } });
+    const ban = (id, reason) => change(id, d => { d.banned = true; d.reason = reason; });
+
+    async function staff() {
+      queueStops.forEach(f => f()); queueStops = []; $("queue").replaceChildren(); $("user").replaceChildren();
+      admin = (await F.getDoc(ref("admins", uid))).exists(); const mod = (await F.getDoc(ref("mods", uid))).exists();
+      $("staff").hidden = !(admin || mod); $("casesTab").hidden = !(admin || mod); $("cases").append($("staff")); $("owner").hidden = !admin; $("role").textContent = admin ? "Moderation Cases" : "Reports";
+      if (!(admin || mod)) return;
+      const list = (name, fill) => {
+        const box = el("div", "", $("queue"));
+        queueStops.push(F.onSnapshot(name === "reports" && !admin ? F.query(F.collection(db, name), F.where("of", "!=", uid)) : F.collection(db, name), q => { box.replaceChildren(); el("h3", name, box); q.docs.forEach(d => fill(d, d.data(), el("div", "", box, "msg"))); }, () => say("Couldn’t load " + name)));
+      };
+      list("reports", (d, r, row) => {
+        const act = el("div", "", row, "post-actions");
+        if (r.closed) { if (!admin) return row.remove(); el("b", "Closed", row); } else button("Close", act, () => F.updateDoc(d.ref, { closed: true }), "btn-sm green");
+        el("p", `${r.name}: ${r.text}`, row);
+        el("small", "Nearby (as sent by reporter): " + (r.context || []).join(" | "), row);
+        const msg = r.chat === "C" ? ref("college", r.msg) : r.chat === "F" ? ref("posts", r.of, "msgs", r.msg) : r.chat === "B" ? ref("board", r.msg) : ref("board", r.post, "replies", r.msg);
+        button("Hide", act, () => F.updateDoc(msg, { text: "[hidden by moderator]" }));
+        button("Mute 24h", act, () => F.setDoc(ref("penalties", r.of), { muteUntil: Date.now() + DAY }, { merge: true }), "btn-sm accent");
+        if (!admin) return;
+        button("Delete message", act, () => F.deleteDoc(msg), "btn-sm red");
+        button("Give hit", act, async () => { const why = prompt("Reason for the hit"); if (why) await hit(r.of, why); }, "btn-sm accent");
+        button("Instant ban", act, async () => { if (confirm("Ban " + r.name + "?")) await ban(r.of, "Serious violation"); }, "btn-sm red");
+        button("Delete report", act, () => F.deleteDoc(d.ref), "btn-sm ghost");
+      });
+      if (admin) list("appeals", (d, a, row) => {
+        if (a.status !== "open") return row.remove();
+        el("p", `${a.key === "ban" ? "Ban" : "Hit"} appeal from ${a.uid}: ${a.text}`, row);
+        const act = el("div", "", row, "post-actions");
+        button("Accept", act, async () => { await change(a.uid, x => { if (a.key === "ban") { x.banned = false; x.hits = []; } else x.hits = (x.hits || []).filter(h => String(h.t) !== a.key); }); await F.updateDoc(d.ref, { status: "accepted" }); }, "btn-sm green");
+        button("Reject", act, () => F.updateDoc(d.ref, { status: "rejected" }), "btn-sm red");
+      });
+    }
+
+    const target = async () => { const d = await F.getDoc(ref("usernames", $("who").value.trim().toLowerCase() || "-")); if (!d.exists()) throw Error("No such user."); return d.data().uid; };
+    $("mk").onclick = safe(async () => { await F.setDoc(ref("mods", await target()), { t: Date.now() }); say("Moderator added."); });
+    $("unmk").onclick = safe(async () => { const id = await target(); await F.setDoc(ref("modnotes", id), { reason: (prompt("Reason (optional)") || "").slice(0, 200) }); await F.deleteDoc(ref("mods", id)); say("Moderator removed."); });
+    $("manage").onclick = safe(async () => {
+      const id = await target(), d = (await F.getDoc(ref("penalties", id))).data() || {}, box = $("user"); box.replaceChildren();
+      el("span", `${active(d.hits).length}/5 hits${d.banned ? ", banned" : ""}`, box, "panel-pill");
+      for (const h of active(d.hits)) button("Remove hit: " + h.why, box, () => change(id, x => x.hits = x.hits.filter(y => y.t !== h.t)));
+      button("Give hit", box, async () => { const why = prompt("Reason"); if (why) await hit(id, why); }, "btn-sm accent");
+      button(d.banned ? "Unban" : "Ban", box, () => d.banned ? change(id, x => { x.banned = false; x.hits = []; }) : ban(id, "Banned by admin"), "btn-sm red");
+    });
+
+    /* Bedtime (12:30 AM - 6:00 AM IST) */
+    const night = () => { const m = (Math.floor(Date.now() / 6e4) + 330) % 1440; return m >= 30 && m < 360; };
+    let tabNow = "home", posts = [], boardStop, spot, picking = false, evpins, wasNight = false;
+    function bed() {
+      const n = night(); $("night").hidden = !n; for (const i of ["send", "publish", "share", "now"]) $(i).disabled = n;
+      if (n && !wasNight && uid) hide("Bedtime: not sharing.").catch(() => {}); wasNight = n;
+    }
+    setInterval(bed, 15000);
+
+    /* Community Board */
+    function listen() {
+      if (boardStop || !uid) return; evpins = L.layerGroup().addTo(map);
+      boardStop = F.onSnapshot(F.query(F.collection(db, "board"), F.orderBy("t"), F.limitToLast(100)), q => { posts = q.docs.map(d => ({ ...d.data(), id: d.id })); list(); badges(); }, () => say("Couldn’t load posts."));
+    }
+    function reporter(row, chat, x, post) { if (x.uid !== uid) button("Report", row, async () => { await F.addDoc(F.collection(db, "reports"), { by: uid, of: x.uid, name: x.name, text: x.text, msg: x.id, post, chat, context: [], t: Date.now() }); say("Reported."); }, "btn-sm ghost"); }
+    function list() {
+      evpins?.clearLayers(); $("posts").replaceChildren(); const q = $("search").value.toLowerCase(), now = Date.now();
+      for (const x of [...posts].reverse()) {
+        if (blockedIds.has(x.uid)) continue; const ev = x.type === "event";
+        if ((ev || x.type === "exam") && x.end < now || x.type === "ride" && now - x.t > DAY || x.type === "lost" && now - x.t > 30 * DAY) continue;
+        if (ev && evpins && x.lat != null) L.circleMarker([x.lat, x.lng], { radius: 10, color: "#16161a", fillColor: "#ffd60a", fillOpacity: 1, weight: 3 }).addTo(evpins).bindTooltip(el("span", "EVENT: " + x.title));
+        if (x.type !== tabNow || !(x.title + " " + x.text).toLowerCase().includes(q)) continue;
+        const row = el("div", "", $("posts"), "msg");
+        const head = el("b", (x.closed ? "[Returned] " : "") + x.title, row); if (ev) head.onclick = () => go(x);
+        el("small", x.name + (ev ? ` · ${x.place} · ends ${new Date(x.end).toLocaleString()}` : ""), row);
+        el("div", x.text, row);
+        if (x.type === "exam") el("span", `${Math.ceil((x.end - now) / DAY)} day(s) left`, row, "post-countdown");
+        const act = el("div", "", row, "post-actions");
+        if (ev) button("Get directions", act, () => go(x), "btn-sm green"), button("Show on map", act, () => { tab2("home"); map.flyTo([x.lat, x.lng], 18); }, "btn-sm accent");
+        if (x.type === "lost" && x.uid === uid && !x.closed) button("Mark returned", act, () => F.updateDoc(ref("board", x.id), { closed: true }), "btn-sm green");
+        if (x.uid === uid || admin) button("Delete", act, () => F.deleteDoc(ref("board", x.id)), "btn-sm red");
+        reporter(act, "B", x, "");
+        const box = el("div", "", row, "replies-box");
+        button("Replies", act, async () => {
+          const r = await F.getDocs(F.query(F.collection(db, "board", x.id, "replies"), F.orderBy("t"))); box.replaceChildren();
+          r.forEach(d => {
+            const a = { ...d.data(), id: d.id }, line = el("p", (x.best === d.id ? "★ BEST · " : "") + a.name + ": " + a.text, box);
+            reporter(line, "R", a, x.id);
+            if (x.type === "study" && x.uid === uid) button("Best", line, () => F.updateDoc(ref("board", x.id), { best: d.id }), "btn-sm accent");
+          });
+        }, "btn-sm ghost");
+        button("Reply", act, async () => {
+          if (night()) return say("Bedtime!");
+          const t = prompt("Your reply");
+          if (t) { await F.addDoc(F.collection(db, "board", x.id, "replies"), { uid, name: $("me").textContent, text: t.slice(0, 300), t: Date.now() }); say("Reply posted. Tap Replies."); }
+        }, "btn-sm");
+      }
+      if (!$("posts").children.length) {
+        const empty = el("div", "", $("posts"), "msg");
+        el("b", "No posts yet in this section", empty);
+        el("small", "Be the first hero to start a thread!", empty);
+      }
+    }
+
+    function tab2(t) {
+      tabNow = t; listen();
+      document.querySelectorAll("[data-tab]").forEach(b => {
+        const on = b.dataset.tab === t;
+        b.classList.toggle("active", on);
+        if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+      });
+      $("home").hidden = t !== "home";
+      $("more").hidden = t !== "more";
+      $("cases").hidden = t !== "cases";
+      $("board").hidden = ["home", "more", "cases", "chat"].includes(t);
+      $("evf").hidden = !["event", "exam"].includes(t);
+      $("place").hidden = t !== "event"; $("pin").hidden = true; extras(t);
+      const info = BOARD_INFO[t];
+      if (info) {
+        $("boardTitle").textContent = info.title;
+        $("boardDesc").textContent = info.desc;
+        $("boardIcon").innerHTML = info.icon;
+      }
+      localStorage.setItem("seen_" + uid + t, Date.now()); badges();
+      if (t === "more") crowd();
+      if (t === "home") map.invalidateSize();
+      else if (!$("board").hidden) list();
+    }
+    document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => tab2(b.dataset.tab));
+    $("search").oninput = () => list();
+    $("pin").onclick = () => {
+      tab2("home"); say("Tap the venue on the map."); if (picking) return; picking = true;
+      map.once("click", e => {
+        picking = false;
+        if (map.distance(C, e.latlng) > 300) return say("Pick a spot inside the campus circle.");
+        spot = e.latlng; tab2("event"); say("Venue pinned.");
+      });
+    };
+    $("publish").onclick = safe(async () => {
+      const title = $("title").value.trim(), text = $("body").value.trim();
+      if (!title || !text) return say("Add a title and details.");
+      if (tabNow === "exam" && !(admin || modIds.has(uid))) return say("Only moderators can post exam dates.");
+      const d = { uid, name: $("me").textContent, type: tabNow, title, text, t: Date.now() };
+      if (tabNow === "event") { const end = Date.parse($("end").value); if (!spot || !(end > Date.now())) return say("Pin the venue and set a future end time."); Object.assign(d, { end, place: $("place").value, lat: spot.lat, lng: spot.lng }); }
+      if (tabNow === "exam") { d.end = Date.parse($("end").value); if (!(d.end > Date.now())) return say("Set the exam date."); }
+      await F.addDoc(F.collection(db, "board"), d); $("title").value = $("body").value = ""; spot = null; pickPin?.remove(); pickPin = null; say("Posted!");
+    });
+    $("goneok").onclick = () => $("gone").close();
+    A.onAuthStateChanged(auth, u => { if (!u) { boardStop?.(); boardStop = null; evpins?.remove(); posts = []; } else setTimeout(() => { bed(); if (!$("app").hidden) listen(); }, 3000); });
+    bed();
+
+    const me = () => auth.currentUser;
+    $("reset").onclick = safe(async () => { await A.sendPasswordResetEmail(auth, email()); say("Reset link sent. Check spam."); });
+    $("resend").onclick = safe(async () => { await A.sendEmailVerification(me()); say("Sent. Check spam."); });
+
+    /* Preserve SVG icons while updating unread count pills */
+    function badges() {
+      const set = (t, n) => {
+        const b = document.querySelector(`[data-tab="${t}"] .tab-badge`);
+        if (b) b.textContent = n ? String(n) : "";
+      };
+      set("home", links.filter(l => l.status === "pending" && l.from !== uid).length);
+      for (const t of ["event", "study", "lost", "ride", "club", "team", "notice", "market", "exam"]) {
+        set(t, t === tabNow ? 0 : posts.filter(x => x.type === t && x.uid !== uid && x.t > +localStorage.getItem("seen_" + uid + t)).length);
+      }
+    }
+
+    /* Crowd, free periods, quick actions & mood cycling */
+    const PLACES = ["Canteen", "Library", "Main ground", "Auditorium"];
+    async function crowd() {
+      $("crowd").replaceChildren();
+      for (const n of PLACES) {
+        const d = (await F.getDoc(ref("crowd", n))).data();
+        const st = d && Date.now() - d.t < 18e5 ? d.state : "No report";
+        const card = el("div", "", $("crowd"), "crowd-card");
+        const top = el("div", "", card, "crowd-card-top");
+        el("span", n, top);
+        el("span", st, top, "crowd-state" + (st === "Crowded" ? " busy" : st === "Free" ? " free" : ""));
+        const btns = el("div", "", card, "row row-tight");
+        for (const state of ["Crowded", "Free"]) {
+          button(state, btns, async () => { await F.setDoc(ref("crowd", n), { state, uid, t: Date.now() }); await crowd(); }, "btn-sm " + (state === "Crowded" ? "red" : "green"));
+        }
+      }
+    }
+    $("myfree").onclick = safe(async () => { const t = prompt("Your free periods, e.g. Mon 11-12, Wed 2-4"); if (t) { await F.setDoc(ref("free", uid), { text: t.slice(0, 200), uid, t: Date.now() }); say("Saved."); } });
+    $("seefree").onclick = safe(async () => {
+      $("frees").replaceChildren();
+      for (const l of links.filter(l => l.status === "accepted")) {
+        const o = l.users.find(x => x !== uid), d = (await F.getDoc(ref("free", o))).data();
+        el("p", await nameOf(o) + ": " + (d?.text || "not set"), $("frees"));
+      }
+    });
+    $("meet").onclick = safe(async () => { const t = prompt("Where and when? e.g. Canteen at 4"); if (t) { tab = "F"; $("msg").value = "Meet me: " + t; await post(); chat(); say("Sent to friends chat."); } });
+    const ghost = (until, msg) => safe(async () => { localStorage.setItem("ghost_" + uid, until()); if (until()) await hide(msg); else { say(msg); if (auto) send(); } });
+    $("g1").onclick = ghost(() => Date.now() + 36e5, "Hidden for 1 hour.");
+    $("g2").onclick = ghost(() => new Date().setHours(23, 59, 59, 0), "Hidden for today.");
+    $("g0").onclick = ghost(() => 0, "Visible again.");
+
+    // Cycle through the 5 real comic moods
+    $("theme").onclick = () => {
+      const next = MOOD_ORDER[(MOOD_ORDER.indexOf(currentMood) + 1) % MOOD_ORDER.length];
+      applyMood(next);
+      say("Mood switched to " + MOODS[next].tag.split("· ")[1]);
+    };
+
+    $("fb").onclick = safe(async () => { const t = prompt("Feedback about the site (no name attached)"); if (t) { await F.addDoc(F.collection(db, "feedback"), { text: t.slice(0, 500), t: Date.now() }); say("Sent."); } });
+    $("del").onclick = safe(async () => {
+      if ((await F.getDoc(ref("penalties", uid))).exists()) return say("Accounts with moderation history: contact the admin.");
+      const pw = prompt("This is permanent. Enter your password to delete your account."); if (!pw) return;
+      await A.reauthenticateWithCredential(me(), A.EmailAuthProvider.credential(me().email, pw));
+      auto = false; clearInterval(timer); const id = uid, name = $("me").textContent, wipe = async q => { for (const d of (await F.getDocs(q)).docs) await F.deleteDoc(d.ref); };
+      await wipe(F.query(F.collection(db, "links"), F.where("users", "array-contains", id)));
+      await wipe(F.collection(db, "posts", id, "msgs")); await wipe(F.query(F.collection(db, "board"), F.where("uid", "==", id)));
+      for (const c of ["locations", "free", "users"]) await F.deleteDoc(ref(c, id)); await F.deleteDoc(ref("usernames", name));
+      await A.deleteUser(me()); say("Account deleted.");
+    });
+
+    // PIN screen lock: this device only, asked every hour
+    let tries = 0, setting = false;
+    const hash = async v => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(uid + v)))).join(".");
+    function lockCheck() {
+      if (!uid || $("app").hidden || $("lock").open) return;
+      setting = !localStorage.getItem("pin_" + uid);
+      if (!setting && Date.now() - localStorage.getItem("unlock_" + uid) < 36e5) return;
+      $("lockmsg").textContent = setting ? "Set a 6-digit PIN" : "Enter your PIN"; $("pin6").value = ""; $("forgot").hidden = setting; $("lock").showModal();
+    }
+    const forget = safe(async () => { localStorage.removeItem("pin_" + uid); $("lock").close(); auto = false; clearInterval(timer); await hide("Log in with your password."); await A.signOut(auth); });
+    $("lock").oncancel = e => e.preventDefault(); $("forgot").onclick = forget;
+    $("unlock").onclick = safe(async () => {
+      const v = $("pin6").value; if (!/^[0-9]{6}$/.test(v)) return $("lockmsg").textContent = "Enter 6 digits";
+      if (setting) localStorage.setItem("pin_" + uid, await hash(v));
+      else if (await hash(v) !== localStorage.getItem("pin_" + uid)) { if (++tries >= 5) { tries = 0; return forget(); } return $("lockmsg").textContent = `Wrong PIN, ${5 - tries} left`; }
+      tries = 0; localStorage.setItem("unlock_" + uid, Date.now()); $("lock").close();
+    });
+    $("out").addEventListener("click", () => localStorage.removeItem("pin_" + uid));
+    setInterval(lockCheck, 2000);
+  
+    // Chat tab, page tips, event map, directions, exams
+    const chatSec = $("chat").closest("section"), mark = document.createComment("chat"), phone = matchMedia("(max-width:700px)");
+    chatSec.before(mark);
+    const TIPS = { home: "See your friends on the map. Only accepted friends can see you.", chat: "College chat is for everyone. Friends chat shows your posts to all your friends.", event: "See what’s on, pin your own venue and get directions.", study: "Ask doubts and reply to others.", lost: "Post lost or found items. Don’t share ID numbers.", ride: "Find someone to share a ride. Don’t post your home address.", club: "Club announcements.", team: "Find teammates for projects and hackathons.", notice: "Unofficial notices.", market: "Buy, sell or lend. No payments through this site.", exam: "Exam countdowns, posted by moderators.", more: "Crowd status, free periods, ghost mode and settings.", cases: "Review reports." };
+    function intro(t, force) { $("introText").textContent = TIPS[t] || ""; $("intro").hidden = !TIPS[t] || (!force && !!localStorage.getItem("tip_" + t)); }
+    let pickMap, pickPin;
+    function extras(t) {
+      intro(t); $("chatPage").hidden = t !== "chat";
+      if (t === "chat" || phone.matches) $("chatPage").append(chatSec); else mark.after(chatSec);
+      if (t === "chat") { localStorage.setItem("seen_" + uid + "chat", Date.now()); $("chatLbl").textContent = "💬 Chat"; }
+      if (t === "event") setTimeout(() => {
+        if (!pickMap) {
+          pickMap = L.map("pickmap").setView(C, 17); trackerLayer().addTo(pickMap); L.circle(C, { radius: 300, fillOpacity: .05 }).addTo(pickMap);
+          pickMap.on("click", e => {
+            if (pickMap.distance(C, e.latlng) > 300) return say("Pick a spot inside the campus circle.");
+            spot = e.latlng; pickPin?.remove();
+            pickPin = L.marker(spot, { draggable: true, icon: L.divIcon({ className: "", html: "<span style='font-size:30px'>📍</span>", iconSize: [30, 34], iconAnchor: [15, 32] }) }).addTo(pickMap);
+            pickPin.on("dragend", () => { const p = pickPin.getLatLng(); if (pickMap.distance(C, p) <= 300) spot = p; else pickPin.setLatLng(spot); });
+            say("Venue pinned.");
+          });
+        }
+        pickMap.invalidateSize();
+      }, 50);
+      $("pickmap").hidden = t !== "event";
+    }
+    const go = x => window.open(`https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}&travelmode=walking`, "_blank", "noopener");
+    $("gotit").onclick = () => { localStorage.setItem("tip_" + tabNow, "1"); $("intro").hidden = true; };
+    $("helpme").onclick = () => intro(tabNow, true);
+    phone.addEventListener("change", () => extras(tabNow)); extras("home");
+    setInterval(() => {
+      const next = posts.filter(x => x.type === "exam" && x.end > Date.now()).sort((a, b) => a.end - b.end)[0];
+      $("nextexam").textContent = next ? `📝 Next exam: ${next.title}, ${Math.ceil((next.end - Date.now()) / DAY)} day(s) left` : "";
+      const since = +localStorage.getItem("seen_" + uid + "chat");
+      if (tabNow === "chat") localStorage.setItem("seen_" + uid + "chat", Date.now());
+      else { const n = Object.values(boxes).flat().filter(m => m.uid !== uid && m.t > since).length; $("chatLbl").textContent = "💬 Chat" + (n ? ` (${n})` : ""); }
+    }, 3000);
+    // New Year greeting until the end of 3 January 2027 (IST), once per device
+    if (Date.now() < Date.parse("2027-01-04T00:00:00+05:30") && !localStorage.getItem("ny2027")) {
+      $("nyt").textContent = "Happy New Year 2027" + (Date.now() < Date.parse("2027-01-01T00:00:00+05:30") ? " in advance" : "") + "! 🎉";
+      $("ny").showModal(); localStorage.setItem("ny2027", "1");
+      if (!matchMedia("(prefers-reduced-motion:reduce)").matches) for (let i = 0; i < 80; i++) {
+        const c = document.createElement("i"); c.className = "confetti";
+        c.style.cssText = `left:${Math.random() * 100}vw;background:hsl(${i * 47},90%,55%);animation-delay:${Math.random() * 1.5}s`;
+        $("ny").append(c); setTimeout(() => c.remove(), 5500);
+      }
+    }
+    $("nyx").onclick = () => $("ny").close();
+  </script>
+</body>
+</html>
